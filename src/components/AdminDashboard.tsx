@@ -21,7 +21,7 @@ import {
 } from '../lib/firestoreService';
 import {
   dispatchReminderFromServer,
-  uploadProductImageToCloudinary,
+  uploadProductImageToR2,
   type PublicGatewayConfig,
 } from '../lib/paystack';
 import type {
@@ -137,11 +137,11 @@ export function AdminDashboard({
     if (!editingProduct) return;
     setUploadingImage(true);
     try {
-      const secureUrl = await uploadProductImageToCloudinary(file);
+      const secureUrl = await uploadProductImageToR2(file);
       setEditingProduct({ ...editingProduct, imageUrl: secureUrl });
-      onShowToast('Image uploaded to Cloudinary successfully.', 'success');
+      onShowToast('Image uploaded to Cloudflare R2 successfully.', 'success');
     } catch (err) {
-      onShowToast(err instanceof Error ? err.message : 'Cloudinary upload failed.', 'error');
+      onShowToast(err instanceof Error ? err.message : 'Cloudflare R2 upload failed.', 'error');
     } finally {
       setUploadingImage(false);
     }
