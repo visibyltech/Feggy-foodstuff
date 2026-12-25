@@ -180,53 +180,23 @@ export async function initiateAndVerifyPaystackPayment(params: {
   throw new Error('Paystack authorization URL was not returned by the server.');
 }
 
-export async function uploadProductImageToCloudinary(file: File): Promise<string> {
-  const headers = await getAuthHeaders();
-  const sigRes = await fetch('/api/cloudinary/signature', {
-    method: 'POST',
-    headers,
+export async function uploadProductImageToR2(file: File): Promise<string> {
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in as the administrator before uploading product images.');
+  const token = await user.getIdToken();
+  const res = await fetch('/api/r2/upload', {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/octet-stream',
+      'X-File-Content-Type': file.type || 'image/jpeg',
+      'X-File-Name': file.name,
+    },
+    body: file,
   });
-  const sigData = (await sigRes.json()) as {
-    mode?: 'signed' | 'unsigned';
-    cloudName?: string;
-    apiKey?: string;
-    timestamp?: number;
-    folder?: string;
-    signature?: string;
-    uploadPreset?: string;
-    error?: string;
-  };
-
-  if (!sigRes.ok || !sigData.cloudName) {
-    throw new Error(sigData.error || 'Cloudinary upload signature could not be generated.');
-  }
-
-  const formData = new FormData();
-  formData.append('file', file);
-  if (sigData.folder) formData.append('folder', sigData.folder);
-
-  if (sigData.mode === 'signed' && sigData.apiKey && sigData.timestamp && sigData.signature) {
-    formData.append('api_key', sigData.apiKey);
-    formData.append('timestamp', String(sigData.timestamp));
-    formData.append('signature', sigData.signature);
-  } else if (sigData.uploadPreset) {
-    formData.append('upload_preset', sigData.uploadPreset);
-  } else {
-    throw new Error('Incomplete Cloudinary configuration.');
-  }
-
-  const uploadRes = await fetch(
-    `https://api.cloudinary.com/v1_1/${encodeURIComponent(sigData.cloudName)}/image/upload`,
-    {
-      method: 'POST',
-      body: formData,
-    }
-  );
-  const uploadJson = (await uploadRes.json()) as { secure_url?: string; error?: { message?: string } };
-  if (!uploadRes.ok || !uploadJson.secure_url) {
-    throw new Error(uploadJson.error?.message || 'Cloudinary image upload failed.');
-  }
-  return uploadJson.secure_url;
+  const data = (await res.json()) as { imageUrl?: string; error?: string };
+  if (!res.ok || !data.imageUrl) throw new Error(data.error || 'Cloudflare R2 image upload failed.');
+  return data.imageUrl;
 }
 
 export async function dispatchReminderFromServer(payload: {
