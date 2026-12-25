@@ -6,6 +6,7 @@ import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 
 dotenv.config();
 
@@ -112,6 +113,43 @@ async function startServer(): Promise<void> {
   });
 
   app.use(express.json({ limit: '1mb' }));
+
+  // Cloudflare R2 product image upload (admin-only; credentials remain server-side)
+  app.put('/api/r2/upload', requireAuth, requireAdmin, express.raw({ type: 'application/octet-stream', limit: '10mb' }), async (req: AuthenticatedRequest, res: Response) => {
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+    const bucket = process.env.R2_BUCKET_NAME || 'feggy-foodstuffs-images';
+    const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\\/$/, '');
+    if (!accountId || !accessKeyId || !secretAccessKey || !publicUrl) {
+      res.status(503).json({ error: 'Cloudflare R2 is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME and R2_PUBLIC_URL in Vercel.' });
+      return;
+    }
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      res.status(400).json({ error: 'Image file data is missing.' });
+      return;
+    }
+    const contentType = typeof req.headers['x-file-content-type'] === 'string' ? req.headers['x-file-content-type'] : 'image/jpeg';
+    if (!/^image\\/(jpeg|png|webp|gif)$/.test(contentType)) {
+      res.status(415).json({ error: 'Please upload a JPG, PNG, WebP or GIF image.' });
+      return;
+    }
+    const originalName = typeof req.headers['x-file-name'] === 'string' ? req.headers['x-file-name'] : 'product-image';
+    const safeName = originalName.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'product-image';
+    const key = `products/${Date.now()}-${crypto.randomBytes(6).toString('hex')}-${safeName}`;
+    try {
+      const client = new S3Client({
+        region: 'auto',
+        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+        credentials: { accessKeyId, secretAccessKey },
+      });
+      await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: req.body, ContentType: contentType, CacheControl: 'public, max-age=31536000, immutable' }));
+      res.json({ imageUrl: `${publicUrl}/${key}`, key });
+    } catch (err) {
+      console.error('R2 product image upload failed:', err);
+      res.status(502).json({ error: 'Could not upload image to Cloudflare R2. Check bucket credentials and public domain settings.' });
+    }
+  });
 
   // Public gateway capability status (no secrets exposed)
   app.get('/api/config/public', (_req: Request, res: Response) => {
