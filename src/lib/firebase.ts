@@ -9,7 +9,7 @@ export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export const ADMIN_EMAIL = 'usitakatelvin@gmail.com';
+export const ADMIN_EMAIL = 'feggyfoodstuff@gmail.com';
 
 export enum OperationType {
   CREATE = 'create',
