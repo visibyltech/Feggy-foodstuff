@@ -116,13 +116,13 @@ async function startServer(): Promise<void> {
 
   // Cloudflare R2 product image upload (admin-only; credentials remain server-side)
   app.put('/api/r2/upload', requireAuth, requireAdmin, express.raw({ type: 'application/octet-stream', limit: '10mb' }), async (req: AuthenticatedRequest, res: Response) => {
-    const accountId = process.env.R2_ACCOUNT_ID;
+    const endpoint = process.env.R2_ENDPOINT;
     const accessKeyId = process.env.R2_ACCESS_KEY_ID;
     const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
     const bucket = process.env.R2_BUCKET_NAME || 'feggy-foodstuffs-images';
     const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\\/$/, '');
-    if (!accountId || !accessKeyId || !secretAccessKey || !publicUrl) {
-      res.status(503).json({ error: 'Cloudflare R2 is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME and R2_PUBLIC_URL in Vercel.' });
+    if (!endpoint || !accessKeyId || !secretAccessKey || !publicUrl) {
+      res.status(503).json({ error: 'Cloudflare R2 is not configured. Set R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME and R2_PUBLIC_URL in Vercel.' });
       return;
     }
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
@@ -140,7 +140,7 @@ async function startServer(): Promise<void> {
     try {
       const client = new S3Client({
         region: 'auto',
-        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+        endpoint,
         credentials: { accessKeyId, secretAccessKey },
       });
       await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: req.body, ContentType: contentType, CacheControl: 'public, max-age=31536000, immutable' }));
