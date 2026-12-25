@@ -477,6 +477,18 @@ function AppShell() {
       {authModalOpen && (
         <AuthModal onClose={() => setAuthModalOpen(false)} onGoogleSignIn={handleGoogleSignIn} />
       )}
+      <a
+        href="https://wa.me/2347065892591?text=Hello%20Feggy%20Foodstuffs%2C%20I%27d%20like%20to%20make%20an%20enquiry."
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Feggy Foodstuffs on WhatsApp"
+        title="Chat with us on WhatsApp"
+        className="fixed bottom-5 right-5 z-[60] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl ring-4 ring-white/70 transition-transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300 no-print"
+      >
+        <svg viewBox="0 0 32 32" className="h-8 w-8 fill-current" aria-hidden="true">
+          <path d="M16.02 3.2A12.7 12.7 0 0 0 5.1 22.38L3.4 28.6l6.38-1.67a12.7 12.7 0 1 0 6.24-23.73Zm0 23.1a10.35 10.35 0 0 1-5.28-1.45l-.38-.23-3.78.99 1.01-3.68-.25-.4a10.38 10.38 0 1 1 8.68 4.77Zm5.7-7.77c-.31-.16-1.82-.9-2.1-1-.28-.1-.49-.16-.69.16-.2.31-.79 1-.97 1.2-.18.2-.36.23-.67.08-.31-.16-1.3-.48-2.47-1.52-.91-.8-1.53-1.8-1.71-2.11-.18-.31-.02-.48.13-.63.14-.14.31-.36.46-.54.15-.18.2-.31.31-.52.1-.2.05-.39-.03-.54-.08-.15-.69-1.66-.95-2.27-.25-.6-.5-.52-.69-.53h-.59c-.2 0-.54.08-.82.39-.28.31-1.08 1.05-1.08 2.56s1.1 2.97 1.25 3.18c.15.2 2.16 3.3 5.23 4.63.73.32 1.3.52 1.74.66.73.23 1.4.2 1.93.12.59-.09 1.82-.74 2.08-1.46.26-.72.26-1.33.18-1.46-.08-.13-.28-.2-.59-.36Z"/>
+        </svg>
+      </a>
       <Footer navigate={navigate} />
       <ReceiptModal payment={receiptPayment} onClose={() => setReceiptPayment(null)} />
     </div>
