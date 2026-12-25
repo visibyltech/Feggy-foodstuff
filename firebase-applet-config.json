@@ -1,12 +1,10 @@
 {
-  "projectId": "gen-lang-client-0087310115",
-  "appId": "1:510287427601:web:d7d4b62c1e8a851b5859b0",
-  "apiKey": "AIzaSyCpOVV-TqEoDkn0xYFy0Pzz6Z0q1OACt9c",
-  "authDomain": "gen-lang-client-0087310115.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-349d68b3-1beb-45e3-aeed-b3f478986c40",
-  "storageBucket": "gen-lang-client-0087310115.firebasestorage.app",
-  "messagingSenderId": "510287427601",
-  "measurementId": "",
-  "oAuthClientId": "510287427601-r8m9r832gn930b56m3f85g42782tj7pc.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "feggy-foodstuffs",
+  "appId": "1:268457028154:web:0091dc9d5dbc2299bea303",
+  "apiKey": "AIzaSyBK9RMLmPNq9PrXbz5szVEDq9dSVjFofr8",
+  "authDomain": "feggy-foodstuffs.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "feggy-foodstuffs.firebasestorage.app",
+  "messagingSenderId": "268457028154",
+  "measurementId": ""
 }
