@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
@@ -109,23 +110,21 @@ export async function deleteProductFromFirestore(productId: string): Promise<voi
 export async function seedDefaultCatalogToFirestore(existingIds: string[] = []): Promise<number> {
   const path = 'products';
   try {
+    // Safe catalog import: preserve all existing products and add only missing default items.
+    const current = await getDocs(collection(db, path));
+    const currentIds = new Set(current.docs.map((snapshot) => snapshot.id));
+    const missingItems = INITIAL_NIGERIAN_CATALOG.filter((item) => !currentIds.has(item.id));
+    if (missingItems.length === 0) return 0;
     const batch = writeBatch(db);
-    const validIds = new Set(INITIAL_NIGERIAN_CATALOG.map((item) => item.id));
-    for (const oldId of existingIds) {
-      if (!validIds.has(oldId)) {
-        batch.delete(doc(db, 'products', oldId));
-      }
-    }
-    for (const item of INITIAL_NIGERIAN_CATALOG) {
-      const ref = doc(db, 'products', item.id);
-      batch.set(ref, {
+    for (const item of missingItems) {
+      batch.set(doc(db, 'products', item.id), {
         ...item,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
     }
     await batch.commit();
-    return INITIAL_NIGERIAN_CATALOG.length;
+    return missingItems.length;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
