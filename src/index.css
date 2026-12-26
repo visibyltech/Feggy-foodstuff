@@ -7,12 +7,22 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: #ffffff;
     color: #0f172a;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  img, video, canvas, svg { max-width: 100%; }
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
