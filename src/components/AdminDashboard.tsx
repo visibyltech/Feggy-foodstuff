@@ -485,7 +485,7 @@ export function AdminDashboard({
                     </button>
                   </div>
                   {editingProduct.variants.map((v, idx) => (
-                    <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
                       <input
                         type="text"
                         placeholder="Label (e.g. 50kg Bag)"
@@ -495,7 +495,7 @@ export function AdminDashboard({
                           next[idx] = { ...v, label: e.target.value };
                           setEditingProduct({ ...editingProduct, variants: next });
                         }}
-                        className="col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs"
+                        className="sm:col-span-4 px-3 py-2 rounded-lg border border-slate-200 text-xs"
                       />
                       <input
                         type="number"
@@ -506,7 +506,7 @@ export function AdminDashboard({
                           next[idx] = { ...v, weightKg: Number(e.target.value) };
                           setEditingProduct({ ...editingProduct, variants: next });
                         }}
-                        className="col-span-2 px-3 py-2 rounded-lg border border-slate-200 text-xs tabular-nums"
+                        className="sm:col-span-2 px-3 py-2 rounded-lg border border-slate-200 text-xs tabular-nums"
                       />
                       <input
                         type="number"
@@ -517,7 +517,7 @@ export function AdminDashboard({
                           next[idx] = { ...v, priceNgn: Number(e.target.value) };
                           setEditingProduct({ ...editingProduct, variants: next });
                         }}
-                        className="col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs tabular-nums"
+                        className="sm:col-span-3 px-3 py-2 rounded-lg border border-slate-200 text-xs tabular-nums"
                       />
                       <input
                         type="number"
@@ -537,7 +537,7 @@ export function AdminDashboard({
                           const next = editingProduct.variants.filter((_, i) => i !== idx);
                           setEditingProduct({ ...editingProduct, variants: next });
                         }}
-                        className="col-span-1 p-1.5 text-red-600 disabled:opacity-30"
+                        className="sm:col-span-1 p-1.5 text-red-600 disabled:opacity-30"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
