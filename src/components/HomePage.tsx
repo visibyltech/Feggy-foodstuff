@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CATEGORY_LABELS } from '../data/catalog';
 import type {
@@ -42,29 +42,27 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
   }, [activeProducts]);
 
   const [heroIndex, setHeroIndex] = useState(0);
-  const heroSlides = [
-    {
-      image: 'https://www.grocedy.com/static/media/gifts-2.092f6ad3635cd53c8b6b.jpg',
-      alt: 'Real photograph of a Nigerian grocery foodstuff bundle with rice, garri, beans and cooking oil',
-      eyebrow: 'FEGGY FOODSTUFF · EASY BUY FOODSTUFF',
-      title: 'Everything your kitchen needs, all in one place',
-      subtitle: 'Shop everyday food essentials and selected family bundles.',
-    },
-    {
-      image: 'https://haskefoods.com/cdn/shop/files/african-foodstuffs-christmas-gift-hamper-in-a-rectangular-basket_c647e462-eb15-47ac-be31-d58e2bc08c85.png?v=1770659656',
-      alt: 'Real photograph of an African foodstuff hamper with rice, palm oil and pantry staples',
-      eyebrow: 'FOOD BUNDLES FOR EVERY HOME',
-      title: 'Choose a bundle that works for your family',
-      subtitle: 'Explore carefully selected foodstuff combinations for your home.',
-    },
-    {
-      image: 'https://res.cloudinary.com/duxaaaejl/image/upload/v1756114128/lcirrfv9umw6qzusioow.png',
-      alt: 'Real photograph of Nigerian rice, cooking oil, beans, garri and packaged pantry essentials',
-      eyebrow: 'BUY NOW OR PAY SMALL SMALL',
-      title: 'Stock your kitchen at your own pace',
-      subtitle: 'Shop foodstuffs and choose the payment option that suits you.',
-    },
-  ];
+  const heroSlides = useMemo(() => {
+    const photoProducts = activeProducts.filter((p) => p.imageUrl).slice(0, 5);
+    const copy = [
+      { eyebrow: 'FEGGY FOODSTUFF · EASY BUY FOODSTUFF', title: 'Everything your kitchen needs, all in one place', subtitle: 'Shop everyday food essentials and selected family bundles.' },
+      { eyebrow: 'FOOD BUNDLES FOR EVERY HOME', title: 'Choose a bundle that works for your family', subtitle: 'Explore carefully selected foodstuff combinations for your home.' },
+      { eyebrow: 'BUY NOW OR PAY SMALL SMALL', title: 'Stock your kitchen at your own pace', subtitle: 'Shop foodstuffs and choose the payment option that suits you.' },
+      { eyebrow: 'QUALITY FOODSTUFFS FOR YOUR HOME', title: 'Your everyday essentials, delivered with care', subtitle: 'Browse our market and find what your family needs.' },
+      { eyebrow: 'SHOP FEGGY FOODSTUFF', title: 'Make shopping simple for your household', subtitle: 'Choose your foodstuffs and pay the way that works for you.' },
+    ];
+    return photoProducts.map((product, i) => ({ image: product.imageUrl, alt: product.name, ...copy[i % copy.length] }));
+  }, [activeProducts]);
+
+  useEffect(() => {
+    if (heroSlides.length < 2) return;
+    const timer = window.setInterval(() => setHeroIndex((i) => (i + 1) % heroSlides.length), 5000);
+    return () => window.clearInterval(timer);
+  }, [heroSlides.length]);
+
+  useEffect(() => {
+    if (heroIndex >= heroSlides.length) setHeroIndex(0);
+  }, [heroIndex, heroSlides.length]);
 
   const alignedCategories = useMemo(() => {
     return ORDERED_CATEGORIES.map((cat) => {
@@ -83,8 +81,8 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
       {/* Supermarket-style hero: assurance strip + photographic campaign slider */}
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-0 sm:px-6">
-          <div className="relative mt-0 overflow-hidden bg-green-950 sm:rounded-2xl">
-            <div className="relative aspect-[1/1.02] sm:aspect-[16/7] lg:aspect-[16/6]">
+          <div className="relative mt-0 w-full overflow-hidden bg-green-950 sm:rounded-2xl">
+            <div className="relative aspect-[4/3] sm:aspect-[16/7] lg:aspect-[16/6] w-full">
               <img
                 src={heroSlides[heroIndex].image}
                 alt={heroSlides[heroIndex].alt}
@@ -110,22 +108,6 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
                   Shop Foodstuffs <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setHeroIndex((i) => (i + heroSlides.length - 1) % heroSlides.length)}
-                aria-label="Previous promotion"
-                className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white text-slate-900 p-2 shadow"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setHeroIndex((i) => (i + 1) % heroSlides.length)}
-                aria-label="Next promotion"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 hover:bg-white text-slate-900 p-2 shadow"
-              >
-                <ArrowRight className="w-5 h-5" />
-              </button>
               <div className="absolute top-4 right-4 flex gap-1.5">
                 {heroSlides.map((slide, i) => (
                   <button
