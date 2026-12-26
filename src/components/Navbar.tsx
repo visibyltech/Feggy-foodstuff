@@ -34,9 +34,9 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+      <div className="w-full max-w-7xl mx-auto px-2.5 sm:px-6 min-h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Brand Wordmark + Logo */}
-        <div className="flex items-center gap-3 min-w-0 shrink-0">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           {route.view !== 'home' && (
             <button
               type="button"
@@ -50,7 +50,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => handleNav({ view: 'home' })}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 rounded-lg"
+            className="flex items-center gap-2 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 rounded-lg"
           >
             <img
               src={FEGGY_LOGO_URL}
@@ -58,10 +58,10 @@ export function Navbar({
               className="w-9 h-9 object-contain shrink-0"
             />
             <span className="flex flex-col items-start leading-tight">
-              <span className="font-display text-lg font-bold tracking-tight text-[#0B2545] whitespace-nowrap">
+              <span className="font-display text-sm sm:text-lg font-bold tracking-tight text-[#0B2545] whitespace-nowrap">
                 FEGGY FOODSTUFF
               </span>
-              <span className="text-[10px] sm:text-xs font-semibold tracking-wide text-green-800 whitespace-nowrap">
+              <span className="text-[9px] sm:text-xs font-semibold tracking-wide text-green-800 whitespace-nowrap">
                 Pay Small Small (Easybuy)
               </span>
             </span>
@@ -126,7 +126,7 @@ export function Navbar({
         </nav>
 
         {/* Zone 3: Primary Action */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => handleNav({ view: 'cart' })}
@@ -151,7 +151,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onSignIn}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-lg bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0"
             >
               Sign In
             </button>
@@ -218,7 +218,7 @@ export function Navbar({
                 }}
                 className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-red-700 hover:bg-red-50"
               >
-                Sign Out ({user.email})
+                Sign Out
               </button>
             ) : (
               <button
