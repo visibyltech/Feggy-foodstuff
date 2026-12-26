@@ -103,7 +103,7 @@ export function AdminDashboard({
           </h1>
           <p className="text-sm text-red-700 mt-2">
             Sign in with the verified FEGGY administrator account to manage inventory, Pay Small
-            Small plans, orders, and Cloudinary uploads.
+            Small plans, orders, and customers.
           </p>
         </div>
       </div>
@@ -139,9 +139,9 @@ export function AdminDashboard({
     try {
       const secureUrl = await uploadProductImageToR2(file);
       setEditingProduct({ ...editingProduct, imageUrl: secureUrl });
-      onShowToast('Image uploaded to Cloudflare R2 successfully.', 'success');
+      onShowToast('Product photo uploaded successfully.', 'success');
     } catch (err) {
-      onShowToast(err instanceof Error ? err.message : 'Cloudflare R2 upload failed.', 'error');
+      onShowToast(err instanceof Error ? err.message : 'Photo upload failed.', 'error');
     } finally {
       setUploadingImage(false);
     }
@@ -151,7 +151,7 @@ export function AdminDashboard({
     e.preventDefault();
     if (!editingProduct) return;
     if (!editingProduct.name.trim() || !editingProduct.imageUrl.trim()) {
-      onShowToast('Product name and genuine product image URL are required.', 'error');
+      onShowToast('Please enter a product name and add a product photo.', 'error');
       return;
     }
 
@@ -339,37 +339,7 @@ export function AdminDashboard({
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-3">
-              <h2 className="font-display text-base font-bold text-[#0B2545]">
-                Connected Service Integrations
-              </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-xl border border-slate-200">
-                  <p className="font-semibold text-slate-900">Paystack Gateway</p>
-                  <p className={gatewayConfig.paystackConfigured ? 'text-green-700 mt-1' : 'text-amber-700 mt-1'}>
-                    {gatewayConfig.paystackConfigured ? 'Configured & Active' : 'Needs PAYSTACK_SECRET_KEY'}
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl border border-slate-200">
-                  <p className="font-semibold text-slate-900">Cloudinary Uploads</p>
-                  <p className={gatewayConfig.cloudinaryConfigured ? 'text-green-700 mt-1' : 'text-amber-700 mt-1'}>
-                    {gatewayConfig.cloudinaryConfigured ? 'Configured & Ready' : 'Needs CLOUDINARY_* secrets'}
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl border border-slate-200">
-                  <p className="font-semibold text-slate-900">Termii SMS Reminders</p>
-                  <p className={gatewayConfig.termiiConfigured ? 'text-green-700 mt-1' : 'text-amber-700 mt-1'}>
-                    {gatewayConfig.termiiConfigured ? 'Configured' : 'Needs TERMII_API_KEY'}
-                  </p>
-                </div>
-                <div className="p-3 rounded-xl border border-slate-200">
-                  <p className="font-semibold text-slate-900">Resend Email Reminders</p>
-                  <p className={gatewayConfig.resendConfigured ? 'text-green-700 mt-1' : 'text-amber-700 mt-1'}>
-                    {gatewayConfig.resendConfigured ? 'Configured' : 'Needs RESEND_API_KEY'}
-                  </p>
-                </div>
-              </div>
-            </div>
+
           </div>
         )}
 
@@ -450,15 +420,15 @@ export function AdminDashboard({
                   />
                 </div>
 
-                {/* Cloudinary Upload + Image URL */}
+                {/* Product image picker and preview */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                   <div className="md:col-span-2 space-y-2">
                     <label className="block text-xs font-medium text-slate-700">
-                      Genuine Food Product Image URL (or Upload via Cloudinary)
+                      Product Photo
                     </label>
                     <input
                       type="url"
-                      required
+                      
                       placeholder="https://..."
                       value={editingProduct.imageUrl}
                       onChange={(e) =>
@@ -469,7 +439,7 @@ export function AdminDashboard({
                     <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100">
                       <Upload className="w-3.5 h-3.5 text-orange-600" />
                       <span>
-                        {uploadingImage ? 'Uploading to Cloudinary...' : 'Upload Photo to Cloudinary'}
+                        {uploadingImage ? 'Uploading photo...' : 'Choose Photo from Gallery'}
                       </span>
                       <input
                         type="file"
@@ -635,55 +605,40 @@ export function AdminDashboard({
               </form>
             )}
 
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
-                    <tr>
-                      <th className="py-3 px-4 font-semibold">Product</th>
-                      <th className="py-3 px-4 font-semibold">Category</th>
-                      <th className="py-3 px-4 font-semibold">Variants &amp; Stock</th>
-                      <th className="py-3 px-4 font-semibold">Status</th>
-                      <th className="py-3 px-4 font-semibold text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {products.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50/70">
-                        <td className="py-3 px-4 font-semibold text-slate-900">{p.name}</td>
-                        <td className="py-3 px-4 text-slate-600">{CATEGORY_LABELS[p.category]}</td>
-                        <td className="py-3 px-4 text-slate-600 tabular-nums">
-                          {p.variants.map((v: ProductVariant) => `${v.label}: ${formatNgn(v.priceNgn)} (${v.stock})`).join(' · ')}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className={p.active ? 'text-green-700 font-semibold' : 'text-slate-400'}>
-                            {p.active ? 'Active' : 'Hidden'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right space-x-3">
-                          <button
-                            type="button"
-                            onClick={() => openEditProductForm(p)}
-                            className="text-green-800 font-semibold hover:underline"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await deleteProductFromFirestore(p.id);
-                              onShowToast('Product deleted.', 'info');
-                            }}
-                            className="text-red-700 font-semibold hover:underline"
-                          >
-                            Delete
-                          </button>
-                        </td>
-                      </tr>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {products.map((p) => (
+                <article key={p.id} className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3 min-w-0">
+                  <div className="flex items-start gap-3">
+                    <div className="w-20 h-20 shrink-0 rounded-xl bg-slate-50 border border-slate-100 overflow-hidden">
+                      <FoodImage src={p.imageUrl} alt={p.name} className="w-full h-full object-contain p-1" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-[#0B2545] leading-snug break-words">{p.name}</h3>
+                      <p className="text-xs text-slate-500 mt-1">{CATEGORY_LABELS[p.category]}</p>
+                      <span className={`inline-flex mt-2 px-2 py-1 rounded-full text-[11px] font-semibold ${p.active ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
+                        {p.active ? 'Available in store' : 'Hidden from store'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-2 border-t border-slate-100 pt-3">
+                    {p.variants.map((v: ProductVariant) => (
+                      <div key={v.label} className="flex items-center justify-between gap-2 text-sm">
+                        <span className="text-slate-600 min-w-0 truncate">{v.label}</span>
+                        <span className="font-semibold text-[#0B2545] whitespace-nowrap">{formatNgn(v.priceNgn)}</span>
+                        <span className="text-xs text-slate-500 whitespace-nowrap">Stock {v.stock}</span>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </div>
+                  <div className="flex gap-2 mt-auto pt-2">
+                    <button type="button" onClick={() => openEditProductForm(p)} className="flex-1 rounded-xl bg-green-700 text-white py-2.5 text-sm font-semibold hover:bg-green-800">Edit Product</button>
+                    <button type="button" onClick={async () => {
+                      if (!window.confirm(`Delete ${p.name}? This cannot be undone.`)) return;
+                      await deleteProductFromFirestore(p.id);
+                      onShowToast('Product deleted.', 'info');
+                    }} className="rounded-xl border border-red-200 text-red-700 px-4 py-2.5 text-sm font-semibold hover:bg-red-50">Delete</button>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         )}
