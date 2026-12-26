@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
 import { CartCheckoutPage } from './components/CartCheckoutPage';
@@ -14,7 +14,7 @@ import { ReceiptModal } from './components/ReceiptModal';
 import { ShopPage } from './components/ShopPage';
 import { INITIAL_NIGERIAN_CATALOG } from './data/catalog';
 import { useAppRouter } from './hooks/useAppRouter';
-import { ADMIN_EMAIL, auth, googleProvider, testConnection } from './lib/firebase';
+import { ADMIN_EMAIL, auth, testConnection } from './lib/firebase';
 import {
   createBuyNowOrderWithPayment,
   createInstallmentPlanWithPayment,
@@ -301,10 +301,6 @@ function AppShell() {
     setAuthModalOpen(true);
   };
 
-  const handleGoogleSignIn = async () => {
-    await signInWithPopup(auth, googleProvider);
-    showToast('Signed in to FEGGY FOODSTUFF.', 'success');
-  };
 
   const handleSignOut = async () => {
     await signOut(auth);
@@ -475,7 +471,7 @@ function AppShell() {
       </main>
 
       {authModalOpen && (
-        <AuthModal onClose={() => setAuthModalOpen(false)} onGoogleSignIn={handleGoogleSignIn} />
+        <AuthModal onClose={() => setAuthModalOpen(false)} />
       )}
       <a
         href="https://wa.me/2347065892591?text=Hello%20Feggy%20Foodstuffs%2C%20I%27d%20like%20to%20make%20an%20enquiry."
