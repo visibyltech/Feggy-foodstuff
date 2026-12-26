@@ -155,7 +155,7 @@ function AppShell() {
   }, []);
 
   const isAdmin = Boolean(
-    user && user.emailVerified && user.email?.toLowerCase() === ADMIN_EMAIL
+    user && user.email?.toLowerCase() === ADMIN_EMAIL
   );
 
   const hasLegacyWikimediaCatalog = useMemo(
