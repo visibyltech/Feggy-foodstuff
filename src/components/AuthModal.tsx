@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import {
   createUserWithEmailAndPassword,
-  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   updateProfile,
@@ -10,10 +9,9 @@ import { auth } from '../lib/firebase';
 
 interface AuthModalProps {
   onClose: () => void;
-  onGoogleSignIn: () => Promise<void>;
 }
 
-export function AuthModal({ onClose, onGoogleSignIn }: AuthModalProps) {
+export function AuthModal({ onClose }: AuthModalProps) {
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -30,8 +28,7 @@ export function AuthModal({ onClose, onGoogleSignIn }: AuthModalProps) {
       if (mode === 'signup') {
         const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (name.trim()) await updateProfile(credential.user, { displayName: name.trim() });
-        await sendEmailVerification(credential.user);
-        setMessage('Account created. A verification link has been sent to your email.');
+        setMessage('Account created successfully. You can now sign in.');
       } else if (mode === 'signin') {
         await signInWithEmailAndPassword(auth, email.trim(), password);
         onClose();
@@ -64,10 +61,6 @@ export function AuthModal({ onClose, onGoogleSignIn }: AuthModalProps) {
           {mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome back'}
         </h2>
         <p className="mt-1 text-sm text-slate-600">Sign in to manage orders and Pay Small Small plans.</p>
-
-        <button type="button" onClick={async () => { setBusy(true); setMessage(''); try { await onGoogleSignIn(); onClose(); } catch (error) { setMessage(error instanceof Error ? error.message : 'Google sign-in failed.'); } finally { setBusy(false); } }} disabled={busy} className="mt-6 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
-          Continue with Google
-        </button>
 
         <div className="my-5 flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />OR USE EMAIL<span className="h-px flex-1 bg-slate-200" /></div>
 
