@@ -129,13 +129,24 @@ export async function initiateAndVerifyPaystackPayment(params: {
     }),
   });
 
-  const initData = (await initRes.json()) as {
+  const initText = await initRes.text();
+  let initData: {
     reference?: string;
     authorizationUrl?: string;
     amountKobo?: number;
     email?: string;
     error?: string;
-  };
+  } = {};
+  try {
+    initData = initText ? JSON.parse(initText) as typeof initData : {};
+  } catch {
+    const detail = initRes.status ? `Payment server returned a non-JSON response (HTTP ${initRes.status}).` : 'Payment server returned an empty response.';
+    throw new Error(`${detail} Please contact support; no payment has been taken.`);
+  }
+
+  if (!initRes.ok && !initData.error) {
+    throw new Error(`Paystack could not start payment (HTTP ${initRes.status}). Please try again.`);
+  }
 
   if (!initRes.ok || !initData.reference || !initData.email || !initData.amountKobo) {
     throw new Error(initData.error || 'Unable to initialize Paystack checkout.');
