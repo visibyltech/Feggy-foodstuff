@@ -57,15 +57,15 @@ export function CartCheckoutPage({
 
   const subtotal = cart.reduce((sum, item) => sum + item.variant.priceNgn * item.quantity, 0);
   const isSingleItemPssEligible = cart.length === 1 && cart[0].quantity === 1;
-  const pssTarget = subtotal + deliveryFee;
-  const minInstallment = getMinimumInstallment(frequency);
-  const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
   const isDeltaDelivery = deliveryState === 'Delta';
   const deliveryStates = getAllStates();
   const deliveryLgas = getLocalGovernments(deliveryState);
-  const deliveryFee = isDeltaDelivery ? 5000 : 0;
-  const deliveryNotice = isDeltaDelivery ? '₦5,000 delivery within Delta State' : 'Delivery fee for this state will be confirmed by our admin before payment.';
+  const deliveryFee = deliveryState ? (isDeltaDelivery ? 3000 : 7000) : 0;
+  const deliveryNotice = isDeltaDelivery ? '₦3,000 delivery within Delta State' : '₦7,000 delivery outside Delta State';
   const orderTotal = subtotal + deliveryFee;
+  const pssTarget = orderTotal;
+  const minInstallment = getMinimumInstallment(frequency);
+  const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
   const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment : orderTotal;
 
   const handlePaystackCheckout = async () => {
@@ -84,10 +84,6 @@ export function CartCheckoutPage({
     }
     if (!deliveryState) {
       setErrorMsg('Please select your delivery state.');
-      return;
-    }
-    if (!isDeltaDelivery) {
-      setErrorMsg(`Delivery fee for ${deliveryState} must be confirmed by our admin before payment. Please contact Feggy Foodstuff for your delivery quote.`);
       return;
     }
     if (!deliveryLga.trim()) {
