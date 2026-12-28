@@ -64,6 +64,14 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
     if (heroIndex >= heroSlides.length) setHeroIndex(0);
   }, [heroIndex, heroSlides.length]);
 
+  const currentHeroSlide = heroSlides[heroIndex] ?? {
+    image: activeProducts[0]?.imageUrl || '',
+    alt: 'Fresh foodstuffs from Feggy Foodstuff',
+    eyebrow: 'FEGGY FOODSTUFF · EASYBUY',
+    title: 'Your family’s everyday food essentials',
+    subtitle: 'Shop quality foodstuffs, choose your payment plan, and get your order delivered.',
+  };
+
   const alignedCategories = useMemo(() => {
     return ORDERED_CATEGORIES.map((cat) => {
       const items = activeProducts.filter((p) => p.category === cat);
@@ -82,28 +90,29 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
       <section className="bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-0 sm:px-6">
           <div className="relative mt-0 w-full overflow-hidden bg-green-950 sm:rounded-2xl">
-            <div className="relative aspect-[4/3] sm:aspect-[16/7] lg:aspect-[16/6] w-full">
+            <div className="relative aspect-[5/4] sm:aspect-[16/7] lg:aspect-[16/6] w-full">
               <img
-                src={heroSlides[heroIndex].image}
-                alt={heroSlides[heroIndex].alt}
+                src={currentHeroSlide.image}
+                alt={currentHeroSlide.alt}
                 className="absolute inset-0 w-full h-full object-cover"
                 fetchPriority="high"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/5" />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-12 text-white">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#062c1b]/90 via-[#062c1b]/55 to-black/10" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10" />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:p-12 text-white max-w-4xl">
                 <p className="text-xs sm:text-sm font-bold tracking-[0.16em] uppercase text-orange-200 mb-2">
-                  {heroSlides[heroIndex].eyebrow}
+                  {currentHeroSlide.eyebrow}
                 </p>
                 <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight max-w-2xl">
-                  {heroSlides[heroIndex].title}
+                  {currentHeroSlide.title}
                 </h1>
                 <p className="text-sm sm:text-base text-white/90 mt-2 max-w-xl">
-                  {heroSlides[heroIndex].subtitle}
+                  {currentHeroSlide.subtitle}
                 </p>
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'shop', category: 'all' })}
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-orange-600 hover:bg-orange-700 px-5 py-3 text-sm font-semibold text-white transition-colors"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-orange-500 hover:bg-orange-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-black/20 transition-colors"
                 >
                   Shop Foodstuffs <ArrowRight className="w-4 h-4" />
                 </button>
@@ -174,37 +183,30 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
         </div>
       </section>
 
-      {/* Featured Staples & Bundles (2-Column Grid) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
-          <div>
-            <p className="text-xs font-semibold text-orange-700 uppercase tracking-wide">
-              Genuine Nigerian Foodstuffs
-            </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545] mt-1">
-              Featured Bundles &amp; Essential Staples
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'shop', category: 'all' })}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-green-800 hover:text-orange-600 transition-colors whitespace-nowrap"
-          >
-            <span>View All Foodstuffs ({activeProducts.length})</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-6">
-          {featuredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onOpenProduct={(id) => navigate({ view: 'product', productId: id })}
-              onQuickAddToCart={onQuickAddToCart}
-            />
-          ))}
-        </div>
+      {/* Shop each category in a touch-friendly horizontal product rail */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        {alignedCategories.map((category) => {
+          const categoryProducts = activeProducts.filter((p) => p.category === category.category);
+          return (
+            <div key={category.category}>
+              <div className="flex items-end justify-between gap-3 mb-4">
+                <div>
+                  <p className="text-[11px] font-bold text-orange-700 uppercase tracking-wider">Browse category</p>
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B2545] mt-1">{category.label}</h2>
+                  <p className="text-xs text-slate-500 mt-1">{category.count} products available</p>
+                </div>
+                <button type="button" onClick={() => navigate({ view: 'shop', category: category.category })} className="shrink-0 inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-green-800 hover:text-orange-600">View all <ArrowRight className="w-4 h-4" /></button>
+              </div>
+              <div className="flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory pb-3 -mx-1 px-1 [scrollbar-width:thin]">
+                {categoryProducts.map((product) => (
+                  <div key={product.id} className="w-[160px] sm:w-[220px] shrink-0 snap-start">
+                    <ProductCard product={product} onOpenProduct={(id) => navigate({ view: 'product', productId: id })} onQuickAddToCart={onQuickAddToCart} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </section>
 
       {/* Proof & Subscription / BNPL Clarity Section */}
