@@ -75,8 +75,8 @@ function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFuncti
 }
 
 const VALID_REF_REGEX = /^[a-zA-Z0-9_-]{4,128}$/;
-const isLivePaystackSecret = (key: string | undefined): key is string => Boolean(key?.startsWith('sk_live_'));
-const isLivePaystackPublic = (key: string | undefined): key is string => Boolean(key?.startsWith('pk_live_'));
+const isValidPaystackSecret = (key: string | undefined): key is string => Boolean(key && /^(sk_test_|sk_live_)/.test(key));
+const isValidPaystackPublic = (key: string | undefined): key is string => Boolean(key && /^(pk_test_|pk_live_)/.test(key));
 
 export async function createServerApp(): Promise<express.Express> {
   const app = express();
@@ -85,7 +85,7 @@ export async function createServerApp(): Promise<express.Express> {
   // Paystack Webhook endpoint (raw body required for HMAC-SHA512 verification)
   app.post('/api/paystack/webhook', express.raw({ type: 'application/json' }), (req: Request, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!isLivePaystackSecret(secret)) {
+    if (!isValidPaystackSecret(secret)) {
       res.status(503).json({ error: 'PAYSTACK_SECRET_KEY not configured.' });
       return;
     }
@@ -155,9 +155,9 @@ export async function createServerApp(): Promise<express.Express> {
 
   // Public gateway capability status (no secrets exposed)
   app.get('/api/config/public', (_req: Request, res: Response) => {
-    const paystackSecretConfigured = isLivePaystackSecret(process.env.PAYSTACK_SECRET_KEY);
+    const paystackSecretConfigured = isValidPaystackSecret(process.env.PAYSTACK_SECRET_KEY);
     const configuredPublicKey = process.env.VITE_PAYSTACK_PUBLIC_KEY;
-    const paystackPublicKey = isLivePaystackPublic(configuredPublicKey) ? configuredPublicKey : '';
+    const paystackPublicKey = isValidPaystackPublic(configuredPublicKey) ? configuredPublicKey : '';
     const cloudinaryCloudName = process.env.CLOUDINARY_CLOUD_NAME ?? '';
     const cloudinarySignedReady = Boolean(
       cloudinaryCloudName && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
@@ -177,9 +177,9 @@ export async function createServerApp(): Promise<express.Express> {
   // Initialize a real Paystack transaction
   app.post('/api/paystack/initialize', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!isLivePaystackSecret(secret)) {
+    if (!isValidPaystackSecret(secret)) {
       res.status(503).json({
-        error: 'Live Paystack is not configured on this server. Add PAYSTACK_SECRET_KEY beginning sk_live_ in Vercel Environment Variables, then redeploy.',
+        error: 'Live Paystack is not configured on this server. Add PAYSTACK_SECRET_KEY beginning sk_test_ (test mode) or sk_live_ (live mode) in Vercel Environment Variables, then redeploy.',
       });
       return;
     }
@@ -258,9 +258,9 @@ export async function createServerApp(): Promise<express.Express> {
   // Verify a real Paystack transaction against Paystack API
   app.get('/api/paystack/verify/:reference', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!isLivePaystackSecret(secret)) {
+    if (!isValidPaystackSecret(secret)) {
       res.status(503).json({
-        error: 'Live Paystack secret is missing. Set PAYSTACK_SECRET_KEY to your sk_live_ key in Vercel and redeploy.',
+        error: 'Live Paystack secret is missing. Set PAYSTACK_SECRET_KEY to your sk_test_ (test) or sk_live_ (live) key in Vercel and redeploy.',
       });
       return;
     }
