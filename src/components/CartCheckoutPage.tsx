@@ -321,8 +321,7 @@ export function CartCheckoutPage({
 
               {!gatewayConfig.paystackConfigured && (
                 <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  Paystack requires PAYSTACK_SECRET_KEY in Settings → Secrets before live/test
-                  transactions can be processed.
+                  Online payment is temporarily unavailable. Please try again later.
                 </p>
               )}
 
