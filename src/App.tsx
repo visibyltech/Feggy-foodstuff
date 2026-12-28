@@ -407,10 +407,6 @@ function AppShell() {
         {route.view === 'product' && (
           <ProductDetailPage
             product={activeProduct}
-            user={user}
-            profile={profile}
-            gatewayConfig={gatewayConfig}
-            onSignIn={handleSignIn}
             onAddToCart={handleAddToCart}
             navigate={navigate}
             goBack={goBack}
