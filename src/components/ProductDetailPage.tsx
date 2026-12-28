@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ShoppingCart, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ShoppingCart, Minus, Plus, CheckCircle2 } from 'lucide-react';
 import { CATEGORY_LABELS, formatNgn } from '../data/catalog';
 import type { Product, ProductVariant, RouteState } from '../types';
 import { FoodImage } from './FoodImage';
