@@ -71,7 +71,7 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
         category: cat,
         label: CATEGORY_LABELS[cat],
         count: items.length,
-        previewImage: items[0]?.imageUrl || '',
+        previewImage: cat === 'bundles' ? 'https://www.supermart.ng/cdn/shop/files/whrt110.jpg?v=1689102232' : items[0]?.imageUrl || '',
       };
     }).filter((entry) => entry.count > 0);
   }, [activeProducts]);
@@ -145,26 +145,27 @@ export function HomePage({ products, navigate, onQuickAddToCart }: HomePageProps
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-3">
           {alignedCategories.map((cat) => (
             <button
               key={cat.category}
               type="button"
               onClick={() => navigate({ view: 'shop', category: cat.category })}
-              className="group bg-white border border-slate-200 rounded-xl p-3 text-left hover:border-green-700 hover:shadow-sm transition-all flex flex-col justify-between"
+              className="group relative h-28 sm:h-32 overflow-hidden border border-slate-200 rounded-xl text-left hover:border-green-700 hover:shadow-sm transition-all"
             >
-              <div className="aspect-[4/3] w-full rounded-lg bg-white overflow-hidden mb-2.5 flex items-center justify-center p-1">
+              <div className="absolute inset-0 bg-slate-100 overflow-hidden">
                 <FoodImage
                   src={cat.previewImage}
                   alt={cat.label}
-                  className="w-full h-full object-contain group-hover:scale-105 transition-transform"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
               </div>
-              <div>
-                <p className="text-xs font-bold text-[#0B2545] leading-snug line-clamp-2">
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B2545]/85 via-[#0B2545]/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-2.5 sm:p-3">
+                <p className="text-xs sm:text-sm font-bold text-white leading-snug line-clamp-2">
                   {cat.label}
                 </p>
-                <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                <p className="text-[10px] sm:text-[11px] text-white/85 mt-0.5 tabular-nums">
                   {cat.count} {cat.count === 1 ? 'item' : 'items'}
                 </p>
               </div>
