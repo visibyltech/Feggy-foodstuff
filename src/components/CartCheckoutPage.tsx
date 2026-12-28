@@ -40,6 +40,8 @@ export function CartCheckoutPage({
 }: CartCheckoutPageProps) {
   const [phone, setPhone] = useState(profile?.phone || '');
   const [address, setAddress] = useState(profile?.deliveryAddress || '');
+  const [deliveryState, setDeliveryState] = useState('Delta');
+  const [deliveryLga, setDeliveryLga] = useState('');
   const [enableSubscription, setEnableSubscription] = useState(false);
   const [paymentChoice, setPaymentChoice] = useState<'buy_now' | 'pay_small_small'>('buy_now');
   const [frequency, setFrequency] = useState<InstallmentFrequency>('daily');
@@ -57,7 +59,11 @@ export function CartCheckoutPage({
   const pssTarget = isSingleItemPssEligible ? cart[0].variant.priceNgn : subtotal;
   const minInstallment = getMinimumInstallment(frequency);
   const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
-  const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment : subtotal;
+  const isDeltaDelivery = deliveryState === 'Delta';
+  const deliveryFee = isDeltaDelivery ? 5000 : 0;
+  const deliveryNotice = isDeltaDelivery ? '₦5,000 delivery within Delta State' : 'Outside Delta State: delivery fee will be confirmed by our admin.';
+  const orderTotal = subtotal + deliveryFee;
+  const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment + deliveryFee : orderTotal;
 
   const handlePaystackCheckout = async () => {
     setErrorMsg('');
@@ -71,6 +77,10 @@ export function CartCheckoutPage({
     }
     if (paymentChoice === 'pay_small_small' && !isSingleItemPssEligible) {
       setErrorMsg('Pay Small Small plans are started one product and pack size at a time. Remove other cart items or set quantity to 1.');
+      return;
+    }
+    if (!deliveryLga.trim()) {
+      setErrorMsg('Please select your local government area for delivery.');
       return;
     }
     if (address.trim().length < 5) {
@@ -101,12 +111,15 @@ export function CartCheckoutPage({
         },
         intentPayload: {
           items: orderItems,
-          totalAmountNgn: subtotal,
+          totalAmountNgn: orderTotal,
+          deliveryFeeNgn: deliveryFee,
+          deliveryState,
+          deliveryLga,
           paymentChoice,
           frequency,
           installmentAmountNgn: safeInstallment,
           customerPhone: phone.trim(),
-          deliveryAddress: address.trim(),
+          deliveryAddress: `${address.trim()}, ${deliveryLga}, ${deliveryState}`,
           enableMonthlySubscription: enableSubscription,
         },
       });
@@ -138,9 +151,12 @@ export function CartCheckoutPage({
       const result = await createBuyNowOrderWithPayment({
         user,
         items: orderItems,
-        totalAmountNgn: subtotal,
+        totalAmountNgn: orderTotal,
+        deliveryFeeNgn: deliveryFee,
+        deliveryState,
+        deliveryLga,
         customerPhone: phone.trim(),
-        deliveryAddress: address.trim(),
+        deliveryAddress: `${address.trim()}, ${deliveryLga}, ${deliveryState}`,
         verifiedPayment: verified,
         enableMonthlySubscription: enableSubscription,
       });
@@ -324,6 +340,12 @@ export function CartCheckoutPage({
                   </span>
                 </div>
                 <div className="flex justify-between">
+                  <span className="text-slate-600">Delivery fee</span><span className="font-semibold text-slate-900">{isDeltaDelivery ? formatNgn(deliveryFee) : 'To be confirmed'}</span>
+                </div>
+                <div className="flex justify-between font-bold">
+                  <span className="text-slate-600">Order Total</span><span>{formatNgn(orderTotal)}</span>
+                </div>
+                <div className="flex justify-between">
                   <span className="text-slate-600">Payment Gateway</span>
                   <span className="font-semibold text-green-800">Paystack (NGN)</span>
                 </div>
@@ -353,6 +375,11 @@ export function CartCheckoutPage({
               )}
 
               <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label htmlFor="delivery-state" className="block text-xs font-medium text-slate-700 mb-1">Delivery State</label><select id="delivery-state" value={deliveryState} onChange={e => {setDeliveryState(e.target.value);setDeliveryLga('');}} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"><option value="Delta">Delta State</option><option value="Outside Delta">Outside Delta State</option></select></div>
+                  <div><label htmlFor="delivery-lga" className="block text-xs font-medium text-slate-700 mb-1">Local Government</label><select id="delivery-lga" value={deliveryLga} onChange={e=>setDeliveryLga(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"><option value="">Select LGA</option>{(deliveryState === 'Delta' ? ['Aniocha North','Aniocha South','Bomadi','Burutu','Ethiope East','Ethiope West','Ika North East','Ika South','Isoko North','Isoko South','Ndokwa East','Ndokwa West','Okpe','Oshimili North','Oshimili South','Patani','Sapele','Udu','Ughelli North','Ughelli South','Ukwuani','Uvwie','Warri North','Warri South','Warri South-West'] : ['To be confirmed by admin']).map(lga=><option key={lga} value={lga}>{lga}</option>)}</select></div>
+                </div>
+                <p className="text-xs text-slate-600 bg-blue-50 border border-blue-100 rounded-lg p-3">{deliveryNotice}</p>
                 <div>
                   <label htmlFor="cart-phone" className="block text-xs font-medium text-slate-700 mb-1">
                     Phone Number
@@ -368,7 +395,7 @@ export function CartCheckoutPage({
                 </div>
                 <div>
                   <label htmlFor="cart-address" className="block text-xs font-medium text-slate-700 mb-1">
-                    Delivery Address
+                    Street / House Address
                   </label>
                   <input
                     id="cart-address"
@@ -402,7 +429,7 @@ export function CartCheckoutPage({
                 {submitting
                   ? 'Connecting to Paystack...'
                   : user
-                  ? paymentChoice === 'pay_small_small' ? `Pay ${formatNgn(safeInstallment)} & Start Plan` : `Pay ${formatNgn(subtotal)} via Paystack`
+                  ? paymentChoice === 'pay_small_small' ? `Pay ${formatNgn(paymentAmount)} & Start Plan` : `Pay ${formatNgn(orderTotal)} via Paystack`
                   : 'Sign In / Create Account to Checkout'}
               </button>
             </div>
