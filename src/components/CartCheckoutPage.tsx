@@ -79,6 +79,10 @@ export function CartCheckoutPage({
       setErrorMsg('Pay Small Small plans are started one product and pack size at a time. Remove other cart items or set quantity to 1.');
       return;
     }
+    if (!isDeltaDelivery) {
+      setErrorMsg('Delivery outside Delta State needs an admin-confirmed delivery quote before payment. Please contact Feggy Foodstuff to confirm the fee.');
+      return;
+    }
     if (!deliveryLga.trim()) {
       setErrorMsg('Please select your local government area for delivery.');
       return;
@@ -310,12 +314,15 @@ export function CartCheckoutPage({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <button type="button" onClick={() => setPaymentChoice('buy_now')} className={`rounded-xl border p-3 text-left ${paymentChoice === 'buy_now' ? 'border-green-700 bg-green-50 ring-1 ring-green-700' : 'border-slate-200 bg-white'}`}>
                   <span className="block text-sm font-bold text-slate-900">Buy Now</span><span className="block text-xs text-slate-600 mt-1">Pay full amount via Paystack</span>
                 </button>
                 <button type="button" disabled={!isSingleItemPssEligible} onClick={() => { setPaymentChoice('pay_small_small'); setInstallmentAmount(getMinimumInstallment(frequency)); }} className={`rounded-xl border p-3 text-left disabled:opacity-40 ${paymentChoice === 'pay_small_small' ? 'border-orange-600 bg-orange-50 ring-1 ring-orange-600' : 'border-slate-200 bg-white'}`}>
                   <span className="block text-sm font-bold text-slate-900">Pay Small Small</span><span className="block text-xs text-slate-600 mt-1">Start a payment plan</span>
+                </button>
+                <button type="button" disabled className="rounded-xl border border-slate-200 bg-slate-100 p-3 text-left cursor-not-allowed opacity-80" title="Buy Now Pay Later is coming soon">
+                  <span className="block text-sm font-bold text-slate-900">Buy Now Pay Later</span><span className="block text-xs text-orange-700 mt-1 font-semibold">Coming Soon</span>
                 </button>
               </div>
               {paymentChoice === 'pay_small_small' && (
