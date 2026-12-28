@@ -112,7 +112,7 @@ export function CartCheckoutPage({
       });
 
       // Never create an order unless Paystack confirms the exact cart total in NGN.
-      if (verified.currency !== 'NGN' || verified.amountNgn !== subtotal) {
+      if (verified.currency !== 'NGN' || verified.amountNgn !== paymentAmount) {
         throw new Error('Paystack confirmed an amount that does not match your cart. No order was created. Please contact support.');
       }
 
