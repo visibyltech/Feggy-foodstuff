@@ -329,14 +329,24 @@ export function CartCheckoutPage({
               {paymentChoice === 'pay_small_small' && (
                 <div className="rounded-xl border border-orange-200 bg-white p-4 space-y-3">
                   <label className="block text-xs font-semibold text-slate-700">Payment frequency
-                    <select value={frequency} onChange={e => { const next=e.target.value as InstallmentFrequency; setFrequency(next); setInstallmentAmount(getMinimumInstallment(next)); }} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm">
+                    <select value={frequency} onChange={e => { const next=e.target.value as InstallmentFrequency; setFrequency(next); setInstallmentAmount(current => Math.max(getMinimumInstallment(next), current || getMinimumInstallment(next))); }} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm">
                       <option value="daily">Daily (min ₦500)</option><option value="weekly">Weekly (min ₦5,000)</option><option value="monthly">Monthly</option>
                     </select>
                   </label>
-                  <label className="block text-xs font-semibold text-slate-700">First contribution (Naira)
-                    <input type="number" min={minInstallment} max={pssTarget} step="100" value={installmentAmount} onChange={e => setInstallmentAmount(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" />
-                  </label>
-                  <p className="text-xs text-slate-600">Target: {formatNgn(pssTarget)} · Pay today: {formatNgn(safeInstallment)}</p>
+                  <div className="space-y-2">
+                    <span className="block text-xs font-semibold text-slate-700">Choose a convenient contribution</span>
+                    <div className="flex flex-wrap gap-2">
+                      {[500, 1000, 2000, 5000].filter(amount => amount >= minInstallment && amount <= pssTarget).map(amount => (
+                        <button key={amount} type="button" onClick={() => setInstallmentAmount(amount)} className={installmentAmount === amount ? "rounded-full border border-green-700 bg-green-50 px-3 py-1.5 text-xs font-bold text-green-800" : "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"}>
+                          {formatNgn(amount)}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="block text-xs font-semibold text-slate-700">Or enter your own amount (Naira)
+                      <input type="number" min={minInstallment} max={pssTarget} step="100" value={installmentAmount} onChange={e => setInstallmentAmount(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" />
+                    </label>
+                  </div>
+                  <p className="text-xs text-slate-600">Target: {formatNgn(pssTarget)} · First contribution: {formatNgn(safeInstallment)}</p>
                   {!isSingleItemPssEligible && <p className="text-xs text-orange-700">Start a plan for one product at a time (quantity 1).</p>}
                 </div>
               )}
@@ -419,12 +429,6 @@ export function CartCheckoutPage({
               {errorMsg && (
                 <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
                   {errorMsg}
-                </p>
-              )}
-
-              {!gatewayConfig.paystackConfigured && (
-                <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  Live Paystack is not ready on this deployment. Confirm both PAYSTACK_SECRET_KEY (sk_live_) and VITE_PAYSTACK_PUBLIC_KEY (pk_live_) are set in Vercel Production Environment Variables, then redeploy.
                 </p>
               )}
 
