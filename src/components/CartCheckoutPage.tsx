@@ -424,7 +424,7 @@ export function CartCheckoutPage({
 
               {!gatewayConfig.paystackConfigured && (
                 <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  Online payment is temporarily unavailable. Please try again later.
+                  Live Paystack is not ready on this deployment. Confirm both PAYSTACK_SECRET_KEY (sk_live_) and VITE_PAYSTACK_PUBLIC_KEY (pk_live_) are set in Vercel Production Environment Variables, then redeploy.
                 </p>
               )}
 
