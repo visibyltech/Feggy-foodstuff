@@ -10,6 +10,7 @@ import {
 } from '../lib/paystack';
 import type { CartItem, InstallmentFrequency, RouteState, UserProfile } from '../types';
 import { FoodImage } from './FoodImage';
+import { getAllStates, getLocalGovernments } from '@eh1z/nigerian-locations';
 
 interface CartCheckoutPageProps {
   cart: CartItem[];
@@ -40,7 +41,7 @@ export function CartCheckoutPage({
 }: CartCheckoutPageProps) {
   const [phone, setPhone] = useState(profile?.phone || '');
   const [address, setAddress] = useState(profile?.deliveryAddress || '');
-  const [deliveryState, setDeliveryState] = useState('Delta');
+  const [deliveryState, setDeliveryState] = useState('Delta State');
   const [deliveryLga, setDeliveryLga] = useState('');
   const [enableSubscription, setEnableSubscription] = useState(false);
   const [paymentChoice, setPaymentChoice] = useState<'buy_now' | 'pay_small_small'>('buy_now');
@@ -59,9 +60,11 @@ export function CartCheckoutPage({
   const pssTarget = isSingleItemPssEligible ? cart[0].variant.priceNgn : subtotal;
   const minInstallment = getMinimumInstallment(frequency);
   const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
-  const isDeltaDelivery = deliveryState === 'Delta';
+  const isDeltaDelivery = deliveryState === 'Delta State';
+  const deliveryStates = getAllStates();
+  const deliveryLgas = getLocalGovernments(deliveryState);
   const deliveryFee = isDeltaDelivery ? 5000 : 0;
-  const deliveryNotice = isDeltaDelivery ? '₦5,000 delivery within Delta State' : 'Outside Delta State: delivery fee will be confirmed by our admin.';
+  const deliveryNotice = isDeltaDelivery ? '₦5,000 delivery within Delta State' : 'Delivery fee for this state will be confirmed by our admin before payment.';
   const orderTotal = subtotal + deliveryFee;
   const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment + deliveryFee : orderTotal;
 
@@ -79,8 +82,12 @@ export function CartCheckoutPage({
       setErrorMsg('Pay Small Small plans are started one product and pack size at a time. Remove other cart items or set quantity to 1.');
       return;
     }
+    if (!deliveryState) {
+      setErrorMsg('Please select your delivery state.');
+      return;
+    }
     if (!isDeltaDelivery) {
-      setErrorMsg('Delivery outside Delta State needs an admin-confirmed delivery quote before payment. Please contact Feggy Foodstuff to confirm the fee.');
+      setErrorMsg(`Delivery fee for ${deliveryState} must be confirmed by our admin before payment. Please contact Feggy Foodstuff for your delivery quote.`);
       return;
     }
     if (!deliveryLga.trim()) {
