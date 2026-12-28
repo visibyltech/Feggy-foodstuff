@@ -211,12 +211,16 @@ export async function createServerApp(): Promise<express.Express> {
     }
 
     try {
+      // Use the same direct Paystack REST flow as the working Visibyl projects.
+      // Parse the body defensively: gateway/proxy HTML errors must never crash this function.
       const response = await fetch('https://api.paystack.co/transaction/initialize', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${secret}`,
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
+        signal: AbortSignal.timeout(20000),
         body: JSON.stringify({
           email: customerEmail,
           amount: Math.round(amountNgn * 100),
@@ -231,14 +235,17 @@ export async function createServerApp(): Promise<express.Express> {
         }),
       });
 
-      const payload = (await response.json()) as {
+      const payload = await response.json().catch(() => null) as {
         status?: boolean;
         message?: string;
         data?: { authorization_url?: string; access_code?: string; reference?: string };
-      };
+      } | null;
 
-      if (!response.ok || !payload.status || !payload.data?.reference) {
-        res.status(502).json({ error: payload.message || 'Unable to initialize Paystack transaction.' });
+      if (!response.ok || !payload?.status || !payload.data?.reference || !payload.data.authorization_url) {
+        console.error('Paystack initialize rejected:', response.status, payload?.message || 'Non-JSON/empty gateway response');
+        res.status(502).json({
+          error: payload?.message || `Paystack initialization failed (gateway HTTP ${response.status}). No order has been created.`,
+        });
         return;
       }
 
