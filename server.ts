@@ -282,12 +282,12 @@ export async function createServerApp(): Promise<express.Express> {
     try {
       const response = await fetch(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
         method: 'GET',
-        headers: {
-          Authorization: `Bearer ${secret}`,
-        },
+        headers: { Authorization: `Bearer ${secret}`, Accept: 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        cache: 'no-store',
       });
 
-      const payload = (await response.json()) as {
+      const payload = await response.json().catch(() => null) as {
         status?: boolean;
         message?: string;
         data?: {
@@ -301,10 +301,11 @@ export async function createServerApp(): Promise<express.Express> {
           customer?: { email?: string };
           metadata?: Record<string, unknown>;
         };
-      };
+      } | null;
 
-      if (!response.ok || !payload.status || !payload.data) {
-        res.status(502).json({ error: payload.message || 'Paystack verification failed.' });
+      if (!response.ok || !payload?.status || !payload.data) {
+        console.error('Paystack verification rejected:', response.status, payload?.message || 'Non-JSON/empty gateway response');
+        res.status(502).json({ error: payload?.message || `Paystack verification failed (gateway HTTP ${response.status}).` });
         return;
       }
 
