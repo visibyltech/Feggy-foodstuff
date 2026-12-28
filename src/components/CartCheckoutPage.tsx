@@ -143,7 +143,8 @@ export function CartCheckoutPage({
           frequency,
           installmentAmountNgn: safeInstallment,
           reminderPhone: phone.trim(),
-          deliveryAddress: address.trim(),
+          deliveryAddress: `${address.trim()}, ${deliveryLga}, ${deliveryState}`,
+          deliveryFeeNgn: deliveryFee,
           verifiedPayment: verified,
         });
         onClearCart();
