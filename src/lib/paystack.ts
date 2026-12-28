@@ -164,7 +164,11 @@ export async function initiateAndVerifyPaystackPayment(params: {
       handler.openIframe();
     });
 
-    return verifyPaystackReference(completedRef);
+    const verified = await verifyPaystackReference(completedRef);
+    if (verified.amountNgn !== params.amountNgn) {
+      throw new Error('Verified Paystack amount does not match this checkout. Please contact support before retrying.');
+    }
+    return verified;
   }
 
   // Otherwise save intent and navigate to Paystack hosted authorizationUrl
