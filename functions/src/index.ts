@@ -159,6 +159,10 @@ export const monthlyPaySmallSmallReminders = onSchedule(
 export const paystackWebhook = onRequest(
   { secrets: [PAYSTACK_SECRET_KEY] },
   async (req: { headers: Record<string, string | string[] | undefined>; rawBody: Buffer; body: unknown }, res: { status: (code: number) => { send: (body: string) => void; json: (body: unknown) => void } }) => {
+    if (!PAYSTACK_SECRET_KEY.value().startsWith('sk_live_')) {
+      res.status(503).send('Live Paystack secret key is required.');
+      return;
+    }
     const signature = req.headers['x-paystack-signature'];
     if (typeof signature !== 'string') {
       res.status(400).send('Missing signature');
