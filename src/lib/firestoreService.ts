@@ -233,13 +233,16 @@ export async function createInstallmentPlanWithPayment(params: {
   installmentAmountNgn: number;
   reminderPhone: string;
   deliveryAddress: string;
+  deliveryFeeNgn?: number;
   verifiedPayment: VerifiedPaystackPayment;
 }): Promise<{ planId: string; paymentId: string; receiptNumber: string }> {
   const planId = makeSafeId('PSS');
   const paymentId = makeSafeId('PAY');
   const receiptNumber = makeReceiptNumber();
 
-  const paidAmount = Math.min(params.totalTargetNgn, params.verifiedPayment.amountNgn);
+  const deliveryFeeNgn = Math.max(0, params.deliveryFeeNgn ?? 0);
+  const productContribution = Math.max(0, params.verifiedPayment.amountNgn - deliveryFeeNgn);
+  const paidAmount = Math.min(params.totalTargetNgn, productContribution);
   const outstanding = Math.max(0, params.totalTargetNgn - paidAmount);
   const schedule = computePlanSchedule(
     params.totalTargetNgn,
@@ -263,6 +266,7 @@ export async function createInstallmentPlanWithPayment(params: {
     frequency: params.frequency,
     installmentAmountNgn: params.installmentAmountNgn,
     totalTargetNgn: params.totalTargetNgn,
+    deliveryFeeNgn,
     amountPaidNgn: paidAmount,
     outstandingBalanceNgn: outstanding,
     contributionsCount: 1,
@@ -284,7 +288,9 @@ export async function createInstallmentPlanWithPayment(params: {
     paystackReference: params.verifiedPayment.reference,
     purpose: 'installment_start',
     relatedPlanId: planId,
-    amountNgn: paidAmount,
+    amountNgn: params.verifiedPayment.amountNgn,
+    installmentContributionNgn: paidAmount,
+    deliveryFeeNgn,
     currency: 'NGN',
     channel: params.verifiedPayment.channel,
     gatewayStatus: 'success',
@@ -461,6 +467,9 @@ export async function createBuyNowOrderWithPayment(params: {
   totalAmountNgn: number;
   customerPhone: string;
   deliveryAddress: string;
+  deliveryFeeNgn?: number;
+  deliveryState?: string;
+  deliveryLga?: string;
   verifiedPayment: VerifiedPaystackPayment;
   enableMonthlySubscription?: boolean;
 }): Promise<{ orderId: string; paymentId: string; receiptNumber: string; subscriptionId?: string }> {
@@ -508,6 +517,10 @@ export async function createBuyNowOrderWithPayment(params: {
     purchaseMode: 'buy_now',
     items: params.items,
     totalAmountNgn: params.totalAmountNgn,
+    itemsSubtotalNgn: params.totalAmountNgn - (params.deliveryFeeNgn ?? 0),
+    deliveryFeeNgn: params.deliveryFeeNgn ?? 0,
+    deliveryState: params.deliveryState ?? '',
+    deliveryLga: params.deliveryLga ?? '',
     paystackReference: params.verifiedPayment.reference,
     paymentStatus: 'paid',
     deliveryStatus: 'processing',
