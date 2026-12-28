@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Minus, Plus, RefreshCw, ShoppingCart, Trash2 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { formatNgn } from '../data/catalog';
-import { createBuyNowOrderWithPayment } from '../lib/firestoreService';
+import { createBuyNowOrderWithPayment, createInstallmentPlanWithPayment } from '../lib/firestoreService';
+import { getMinimumInstallment } from '../data/catalog';
 import {
   initiateAndVerifyPaystackPayment,
   type PublicGatewayConfig,
 } from '../lib/paystack';
-import type { CartItem, RouteState, UserProfile } from '../types';
+import type { CartItem, InstallmentFrequency, RouteState, UserProfile } from '../types';
 import { FoodImage } from './FoodImage';
 
 interface CartCheckoutPageProps {
@@ -40,6 +41,9 @@ export function CartCheckoutPage({
   const [phone, setPhone] = useState(profile?.phone || '');
   const [address, setAddress] = useState(profile?.deliveryAddress || '');
   const [enableSubscription, setEnableSubscription] = useState(false);
+  const [paymentChoice, setPaymentChoice] = useState<'buy_now' | 'pay_small_small'>('buy_now');
+  const [frequency, setFrequency] = useState<InstallmentFrequency>('daily');
+  const [installmentAmount, setInstallmentAmount] = useState(500);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -49,6 +53,11 @@ export function CartCheckoutPage({
   }, [profile, phone, address]);
 
   const subtotal = cart.reduce((sum, item) => sum + item.variant.priceNgn * item.quantity, 0);
+  const isSingleItemPssEligible = cart.length === 1 && cart[0].quantity === 1;
+  const pssTarget = isSingleItemPssEligible ? cart[0].variant.priceNgn : subtotal;
+  const minInstallment = getMinimumInstallment(frequency);
+  const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
+  const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment : subtotal;
 
   const handlePaystackCheckout = async () => {
     setErrorMsg('');
@@ -58,6 +67,10 @@ export function CartCheckoutPage({
     }
     if (phone.trim().length < 7) {
       setErrorMsg('Please enter a valid Nigerian delivery phone number.');
+      return;
+    }
+    if (paymentChoice === 'pay_small_small' && !isSingleItemPssEligible) {
+      setErrorMsg('Pay Small Small plans are started one product and pack size at a time. Remove other cart items or set quantity to 1.');
       return;
     }
     if (address.trim().length < 5) {
@@ -77,16 +90,21 @@ export function CartCheckoutPage({
       }));
 
       const verified = await initiateAndVerifyPaystackPayment({
-        amountNgn: subtotal,
-        purpose: 'buy_now',
+        amountNgn: paymentAmount,
+        purpose: paymentChoice === 'pay_small_small' ? 'installment_start' : 'buy_now',
         publicKey: gatewayConfig.paystackPublicKey,
         metadata: {
           itemCount: orderItems.length,
+          checkoutType: paymentChoice,
+          frequency: paymentChoice === 'pay_small_small' ? frequency : undefined,
           enableMonthlySubscription: enableSubscription,
         },
         intentPayload: {
           items: orderItems,
           totalAmountNgn: subtotal,
+          paymentChoice,
+          frequency,
+          installmentAmountNgn: safeInstallment,
           customerPhone: phone.trim(),
           deliveryAddress: address.trim(),
           enableMonthlySubscription: enableSubscription,
@@ -96,6 +114,25 @@ export function CartCheckoutPage({
       // Never create an order unless Paystack confirms the exact cart total in NGN.
       if (verified.currency !== 'NGN' || verified.amountNgn !== subtotal) {
         throw new Error('Paystack confirmed an amount that does not match your cart. No order was created. Please contact support.');
+      }
+
+      if (paymentChoice === 'pay_small_small') {
+        const item = cart[0];
+        const result = await createInstallmentPlanWithPayment({
+          user,
+          product: item.product,
+          variantLabel: item.variant.label,
+          totalTargetNgn: item.variant.priceNgn,
+          frequency,
+          installmentAmountNgn: safeInstallment,
+          reminderPhone: phone.trim(),
+          deliveryAddress: address.trim(),
+          verifiedPayment: verified,
+        });
+        onClearCart();
+        onShowToast(`Pay Small Small plan created! Receipt ${result.receiptNumber}.`, 'success');
+        navigate({ view: 'dashboard', tab: 'plans' });
+        return;
       }
 
       const result = await createBuyNowOrderWithPayment({
@@ -257,6 +294,28 @@ export function CartCheckoutPage({
                 </div>
               )}
 
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setPaymentChoice('buy_now')} className={`rounded-xl border p-3 text-left ${paymentChoice === 'buy_now' ? 'border-green-700 bg-green-50 ring-1 ring-green-700' : 'border-slate-200 bg-white'}`}>
+                  <span className="block text-sm font-bold text-slate-900">Buy Now</span><span className="block text-xs text-slate-600 mt-1">Pay full amount via Paystack</span>
+                </button>
+                <button type="button" disabled={!isSingleItemPssEligible} onClick={() => { setPaymentChoice('pay_small_small'); setInstallmentAmount(getMinimumInstallment(frequency)); }} className={`rounded-xl border p-3 text-left disabled:opacity-40 ${paymentChoice === 'pay_small_small' ? 'border-orange-600 bg-orange-50 ring-1 ring-orange-600' : 'border-slate-200 bg-white'}`}>
+                  <span className="block text-sm font-bold text-slate-900">Pay Small Small</span><span className="block text-xs text-slate-600 mt-1">Start a payment plan</span>
+                </button>
+              </div>
+              {paymentChoice === 'pay_small_small' && (
+                <div className="rounded-xl border border-orange-200 bg-white p-4 space-y-3">
+                  <label className="block text-xs font-semibold text-slate-700">Payment frequency
+                    <select value={frequency} onChange={e => { const next=e.target.value as InstallmentFrequency; setFrequency(next); setInstallmentAmount(getMinimumInstallment(next)); }} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm">
+                      <option value="daily">Daily (min ₦500)</option><option value="weekly">Weekly (min ₦5,000)</option><option value="monthly">Monthly</option>
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-slate-700">First contribution (Naira)
+                    <input type="number" min={minInstallment} max={pssTarget} step="100" value={installmentAmount} onChange={e => setInstallmentAmount(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" />
+                  </label>
+                  <p className="text-xs text-slate-600">Target: {formatNgn(pssTarget)} · Pay today: {formatNgn(safeInstallment)}</p>
+                  {!isSingleItemPssEligible && <p className="text-xs text-orange-700">Start a plan for one product at a time (quantity 1).</p>}
+                </div>
+              )}
               <div className="space-y-2 text-sm border-b border-slate-200 pb-4">
                 <div className="flex justify-between">
                   <span className="text-slate-600">Items Subtotal</span>
@@ -270,7 +329,8 @@ export function CartCheckoutPage({
                 </div>
               </div>
 
-              {/* Monthly Food Subscription Offer */}
+              {/* Monthly Food Subscription Offer — Buy Now only */}
+              {paymentChoice === 'buy_now' && (
               <label className="flex items-start gap-3 p-4 rounded-xl border border-green-200 bg-white cursor-pointer">
                 <input
                   type="checkbox"
@@ -290,6 +350,7 @@ export function CartCheckoutPage({
                   </p>
                 </div>
               </label>
+              )}
 
               <div className="space-y-3">
                 <div>
@@ -341,7 +402,7 @@ export function CartCheckoutPage({
                 {submitting
                   ? 'Connecting to Paystack...'
                   : user
-                  ? `Pay ${formatNgn(subtotal)} via Paystack`
+                  ? paymentChoice === 'pay_small_small' ? `Pay ${formatNgn(safeInstallment)} & Start Plan` : `Pay ${formatNgn(subtotal)} via Paystack`
                   : 'Sign In / Create Account to Checkout'}
               </button>
             </div>
