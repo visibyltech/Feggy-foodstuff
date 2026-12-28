@@ -177,9 +177,9 @@ async function startServer(): Promise<void> {
   // Initialize a real Paystack transaction
   app.post('/api/paystack/initialize', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) {
+    if (!isLivePaystackSecret(secret)) {
       res.status(503).json({
-        error: 'Paystack is not configured on this server. Add your live Paystack secret key (sk_live_...) in Vercel Environment Variables.',
+        error: 'Live Paystack is not configured on this server. Add PAYSTACK_SECRET_KEY beginning sk_live_ in Vercel Environment Variables, then redeploy.',
       });
       return;
     }
