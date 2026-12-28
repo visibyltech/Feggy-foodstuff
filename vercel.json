@@ -4,16 +4,18 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/(.*)",
-      "destination": "/api/index.ts"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
   "functions": {
     "api/index.ts": {
+      "includeFiles": "firebase-applet-config.json"
+    },
+    "api/paystack/initialize.ts": {
+      "includeFiles": "firebase-applet-config.json"
+    },
+    "api/paystack/verify/[reference].ts": {
       "includeFiles": "firebase-applet-config.json"
     }
   }
