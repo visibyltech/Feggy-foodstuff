@@ -247,8 +247,15 @@ export function CartCheckoutPage({
             {/* Buy Now + Subscription Checkout Box */}
             <div className="lg:col-span-5 border border-slate-200 rounded-2xl p-6 bg-slate-50 space-y-5">
               <h2 className="font-display text-lg font-bold text-[#0B2545]">
-                Order Summary (Buy Now)
+                Order Summary & Checkout
               </h2>
+              {!user && (
+                <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 space-y-2">
+                  <p className="text-sm font-bold text-slate-900">Sign in or create an account to checkout</p>
+                  <p className="text-xs text-slate-600">Your cart is ready. Please sign in or register before continuing to secure Paystack payment.</p>
+                  <button type="button" onClick={onSignIn} className="w-full rounded-lg bg-green-700 px-4 py-3 text-sm font-bold text-white hover:bg-green-800">Sign In / Create Account</button>
+                </div>
+              )}
 
               <div className="space-y-2 text-sm border-b border-slate-200 pb-4">
                 <div className="flex justify-between">
@@ -335,7 +342,7 @@ export function CartCheckoutPage({
                   ? 'Connecting to Paystack...'
                   : user
                   ? `Pay ${formatNgn(subtotal)} via Paystack`
-                  : 'Sign In with Google to Checkout'}
+                  : 'Sign In / Create Account to Checkout'}
               </button>
             </div>
           </div>
