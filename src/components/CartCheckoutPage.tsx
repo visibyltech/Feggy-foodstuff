@@ -10,7 +10,6 @@ import {
 } from '../lib/paystack';
 import type { CartItem, InstallmentFrequency, RouteState, UserProfile } from '../types';
 import { FoodImage } from './FoodImage';
-import { getAllStates, getLocalGovernments } from '@eh1z/nigerian-locations';
 
 interface CartCheckoutPageProps {
   cart: CartItem[];
@@ -58,8 +57,7 @@ export function CartCheckoutPage({
   const subtotal = cart.reduce((sum, item) => sum + item.variant.priceNgn * item.quantity, 0);
   const isSingleItemPssEligible = cart.length === 1 && cart[0].quantity === 1;
   const isDeltaDelivery = deliveryState === 'Delta';
-  const deliveryStates = getAllStates();
-  const deliveryLgas = getLocalGovernments(deliveryState);
+  const deliveryStates = ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
   const deliveryFee = deliveryState ? (isDeltaDelivery ? 3000 : 7000) : 0;
   const deliveryNotice = isDeltaDelivery ? '₦3,000 delivery within Delta State' : '₦7,000 delivery outside Delta State';
   const orderTotal = subtotal + deliveryFee;
