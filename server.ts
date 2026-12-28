@@ -122,7 +122,7 @@ export async function createServerApp(): Promise<express.Express> {
     const accessKeyId = process.env.R2_ACCESS_KEY_ID;
     const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
     const bucket = process.env.R2_BUCKET_NAME || 'feggy-foodstuffs-images';
-    const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\\/$/, '');
+    const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, '');
     if (!endpoint || !accessKeyId || !secretAccessKey || !publicUrl) {
       res.status(503).json({ error: 'Cloudflare R2 is not configured. Set R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME and R2_PUBLIC_URL in Vercel.' });
       return;
@@ -132,7 +132,7 @@ export async function createServerApp(): Promise<express.Express> {
       return;
     }
     const contentType = typeof req.headers['x-file-content-type'] === 'string' ? req.headers['x-file-content-type'] : 'image/jpeg';
-    if (!/^image\\/(jpeg|png|webp|gif)$/.test(contentType)) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(contentType)) {
       res.status(415).json({ error: 'Please upload a JPG, PNG, WebP or GIF image.' });
       return;
     }
