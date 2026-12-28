@@ -78,7 +78,7 @@ const VALID_REF_REGEX = /^[a-zA-Z0-9_-]{4,128}$/;
 const isLivePaystackSecret = (key: string | undefined): key is string => Boolean(key?.startsWith('sk_live_'));
 const isLivePaystackPublic = (key: string | undefined): key is string => Boolean(key?.startsWith('pk_live_'));
 
-async function startServer(): Promise<void> {
+export async function createServerApp(): Promise<express.Express> {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -469,13 +469,20 @@ async function startServer(): Promise<void> {
     });
   }
 
-  const PORT = 3000;
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`FEGGY FOODSTUFF server listening on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-startServer().catch((err) => {
-  console.error('Fatal server startup error:', err);
-  process.exit(1);
-});
+const serverApp = createServerApp();
+export default serverApp;
+
+if (process.env.VERCEL !== '1') {
+  serverApp.then((app) => {
+    const PORT = Number(process.env.PORT || 3000);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`FEGGY FOODSTUFF server listening on http://0.0.0.0:${PORT}`);
+    });
+  }).catch((err) => {
+    console.error('Fatal server startup error:', err);
+    process.exit(1);
+  });
+}
