@@ -57,7 +57,7 @@ export function CartCheckoutPage({
 
   const subtotal = cart.reduce((sum, item) => sum + item.variant.priceNgn * item.quantity, 0);
   const isSingleItemPssEligible = cart.length === 1 && cart[0].quantity === 1;
-  const pssTarget = isSingleItemPssEligible ? cart[0].variant.priceNgn : subtotal;
+  const pssTarget = subtotal + deliveryFee;
   const minInstallment = getMinimumInstallment(frequency);
   const safeInstallment = Math.min(pssTarget, Math.max(minInstallment, installmentAmount || minInstallment));
   const isDeltaDelivery = deliveryState === 'Delta';
@@ -66,7 +66,7 @@ export function CartCheckoutPage({
   const deliveryFee = isDeltaDelivery ? 5000 : 0;
   const deliveryNotice = isDeltaDelivery ? '₦5,000 delivery within Delta State' : 'Delivery fee for this state will be confirmed by our admin before payment.';
   const orderTotal = subtotal + deliveryFee;
-  const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment + deliveryFee : orderTotal;
+  const paymentAmount = paymentChoice === 'pay_small_small' ? safeInstallment : orderTotal;
 
   const handlePaystackCheckout = async () => {
     setErrorMsg('');
@@ -146,7 +146,7 @@ export function CartCheckoutPage({
           user,
           product: item.product,
           variantLabel: item.variant.label,
-          totalTargetNgn: item.variant.priceNgn,
+          totalTargetNgn: orderTotal,
           frequency,
           installmentAmountNgn: safeInstallment,
           reminderPhone: phone.trim(),
@@ -353,7 +353,7 @@ export function CartCheckoutPage({
                       <input type="number" min={minInstallment} max={pssTarget} step="100" value={installmentAmount} onChange={e => setInstallmentAmount(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm" />
                     </label>
                   </div>
-                  <p className="text-xs text-slate-600">Target: {formatNgn(pssTarget)} · First contribution: {formatNgn(safeInstallment)}</p>
+                  <p className="text-xs text-slate-600">Total including delivery: {formatNgn(pssTarget)} · First contribution: {formatNgn(safeInstallment)}</p>
                   {!isSingleItemPssEligible && <p className="text-xs text-orange-700">Start a plan for one product at a time (quantity 1).</p>}
                 </div>
               )}
