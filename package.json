@@ -27,7 +27,8 @@
     "react-dom": "^19.0.1",
     "vite": "^8.3.0",
     "@aws-sdk/client-s3": "^3.800.0",
-    "@eh1z/nigerian-locations": "^1.0.3"
+    "@eh1z/nigerian-locations": "^1.0.3",
+    "@vercel/node": "^5.5.10"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
