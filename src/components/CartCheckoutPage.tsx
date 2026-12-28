@@ -4,6 +4,7 @@ import type { User } from 'firebase/auth';
 import { formatNgn } from '../data/catalog';
 import { createBuyNowOrderWithPayment, createInstallmentPlanWithPayment } from '../lib/firestoreService';
 import { getMinimumInstallment } from '../data/catalog';
+import { getAllStates, getLocalGovernments } from '@eh1z/nigerian-locations';
 import {
   initiateAndVerifyPaystackPayment,
   type PublicGatewayConfig,
@@ -57,7 +58,8 @@ export function CartCheckoutPage({
   const subtotal = cart.reduce((sum, item) => sum + item.variant.priceNgn * item.quantity, 0);
   const isSingleItemPssEligible = cart.length === 1 && cart[0].quantity === 1;
   const isDeltaDelivery = deliveryState === 'Delta';
-  const deliveryStates = ['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+  const deliveryStates = getAllStates();
+  const deliveryLgas = deliveryState ? getLocalGovernments(deliveryState) : [];
   const deliveryFee = deliveryState ? (isDeltaDelivery ? 3000 : 7000) : 0;
   const deliveryNotice = isDeltaDelivery ? '₦3,000 delivery within Delta State' : '₦7,000 delivery outside Delta State';
   const orderTotal = subtotal + deliveryFee;
@@ -396,7 +398,7 @@ export function CartCheckoutPage({
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div><label htmlFor="delivery-state" className="block text-xs font-medium text-slate-700 mb-1">Delivery State</label><select id="delivery-state" value={deliveryState} onChange={e => {setDeliveryState(e.target.value);setDeliveryLga('');}} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"><option value="">Select State</option>{deliveryStates.map(state => <option key={state} value={state}>{state === 'FCT' ? 'Federal Capital Territory' : `${state} State`}</option>)}</select></div>
-                  <div><label htmlFor="delivery-lga" className="block text-xs font-medium text-slate-700 mb-1">Local Government</label><select id="delivery-lga" value={deliveryLga} onChange={e=>setDeliveryLga(e.target.value)} disabled={!deliveryState} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm disabled:bg-slate-100"><option value="">Select LGA</option></select></div>
+                  <div><label htmlFor="delivery-lga" className="block text-xs font-medium text-slate-700 mb-1">Local Government</label><select id="delivery-lga" value={deliveryLga} onChange={e=>setDeliveryLga(e.target.value)} disabled={!deliveryState} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm disabled:bg-slate-100"><option value="">Select LGA</option>{deliveryLgas.map(lga => <option key={lga} value={lga}>{lga}</option>)}</select></div>
                 </div>
                 <p className="text-xs text-slate-600 bg-blue-50 border border-blue-100 rounded-lg p-3">{deliveryNotice}</p>
                 <div>
