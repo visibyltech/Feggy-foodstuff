@@ -361,7 +361,7 @@ export function CartCheckoutPage({
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Delivery fee</span><span className="font-semibold text-slate-900">{isDeltaDelivery ? formatNgn(deliveryFee) : 'To be confirmed'}</span>
+                  <span className="text-slate-600">Delivery fee</span><span className="font-semibold text-slate-900">{formatNgn(deliveryFee)}</span>
                 </div>
                 <div className="flex justify-between font-bold">
                   <span className="text-slate-600">Order Total</span><span>{formatNgn(orderTotal)}</span>
