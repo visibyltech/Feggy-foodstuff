@@ -1,13 +1,16 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import serverApp from '../server';
+import { createServerApp } from '../server';
 
-// Vercel only deploys functions inside /api. The Express server in server.ts
-// must be explicitly exposed here so /api/paystack/* reaches its handlers.
-const appPromise = serverApp;
+let appPromise: ReturnType<typeof createServerApp> | undefined;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
+    appPromise ??= createServerApp();
     const app = await appPromise;
+    const originalUrl = req.url || '/';
+    if (!originalUrl.startsWith('/api/')) {
+      req.url = originalUrl === '/' ? '/api/' : `/api${originalUrl.startsWith('/') ? '' : '/'}${originalUrl}`;
+    }
     return app(req, res);
   } catch (error) {
     console.error('FEGGY API startup error:', error);
