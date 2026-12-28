@@ -472,10 +472,12 @@ export async function createServerApp(): Promise<express.Express> {
   return app;
 }
 
-const serverApp = createServerApp();
-export default serverApp;
-
+// Only start the standalone Express server outside Vercel.
+// Vercel's api/index.ts imports createServerApp() itself; creating a second
+// app at module import time can trigger duplicate initialization and opaque
+// HTML 500 errors before the API handler is ready.
 if (process.env.VERCEL !== '1') {
+  const serverApp = createServerApp();
   serverApp.then((app) => {
     const PORT = Number(process.env.PORT || 3000);
     app.listen(PORT, '0.0.0.0', () => {
