@@ -534,8 +534,7 @@ export function ProductDetailPage({
 
                 {!gatewayConfig.paystackConfigured && (
                   <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                    Paystack gateway awaits server secret configuration (PAYSTACK_SECRET_KEY) in
-                    Settings → Secrets before processing live/test NGN charges.
+                    Online payment is temporarily unavailable. Please try again later.
                   </p>
                 )}
 
