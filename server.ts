@@ -75,6 +75,8 @@ function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFuncti
 }
 
 const VALID_REF_REGEX = /^[a-zA-Z0-9_-]{4,128}$/;
+const isLivePaystackSecret = (key: string | undefined): key is string => Boolean(key?.startsWith('sk_live_'));
+const isLivePaystackPublic = (key: string | undefined): key is string => Boolean(key?.startsWith('pk_live_'));
 
 async function startServer(): Promise<void> {
   const app = express();
@@ -83,7 +85,7 @@ async function startServer(): Promise<void> {
   // Paystack Webhook endpoint (raw body required for HMAC-SHA512 verification)
   app.post('/api/paystack/webhook', express.raw({ type: 'application/json' }), (req: Request, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) {
+    if (!isLivePaystackSecret(secret)) {
       res.status(503).json({ error: 'PAYSTACK_SECRET_KEY not configured.' });
       return;
     }
@@ -153,8 +155,9 @@ async function startServer(): Promise<void> {
 
   // Public gateway capability status (no secrets exposed)
   app.get('/api/config/public', (_req: Request, res: Response) => {
-    const paystackSecretConfigured = Boolean(process.env.PAYSTACK_SECRET_KEY);
-    const paystackPublicKey = process.env.VITE_PAYSTACK_PUBLIC_KEY ?? '';
+    const paystackSecretConfigured = isLivePaystackSecret(process.env.PAYSTACK_SECRET_KEY);
+    const configuredPublicKey = process.env.VITE_PAYSTACK_PUBLIC_KEY;
+    const paystackPublicKey = isLivePaystackPublic(configuredPublicKey) ? configuredPublicKey : '';
     const cloudinaryCloudName = process.env.CLOUDINARY_CLOUD_NAME ?? '';
     const cloudinarySignedReady = Boolean(
       cloudinaryCloudName && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
@@ -176,7 +179,7 @@ async function startServer(): Promise<void> {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) {
       res.status(503).json({
-        error: 'Paystack is not configured on this server. Add PAYSTACK_SECRET_KEY in Settings -> Secrets to enable live/test NGN payments.',
+        error: 'Paystack is not configured on this server. Add your live Paystack secret key (sk_live_...) in Vercel Environment Variables.',
       });
       return;
     }
@@ -257,7 +260,7 @@ async function startServer(): Promise<void> {
     const secret = process.env.PAYSTACK_SECRET_KEY;
     if (!secret) {
       res.status(503).json({
-        error: 'Paystack is not configured on this server. Add PAYSTACK_SECRET_KEY in Settings -> Secrets.',
+        error: 'Paystack is not configured on this server. Add your live Paystack secret key (sk_live_...) in Vercel Environment Variables.',
       });
       return;
     }
