@@ -165,7 +165,7 @@ export async function createServerApp(): Promise<express.Express> {
     const cloudinaryPresetReady = Boolean(cloudinaryCloudName && process.env.CLOUDINARY_UPLOAD_PRESET);
 
     res.json({
-      paystackConfigured: paystackSecretConfigured,
+      paystackConfigured: paystackSecretConfigured && Boolean(paystackPublicKey),
       paystackPublicKey,
       cloudinaryConfigured: cloudinarySignedReady || cloudinaryPresetReady,
       cloudinaryCloudName,
@@ -258,9 +258,9 @@ export async function createServerApp(): Promise<express.Express> {
   // Verify a real Paystack transaction against Paystack API
   app.get('/api/paystack/verify/:reference', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const secret = process.env.PAYSTACK_SECRET_KEY;
-    if (!secret) {
+    if (!isLivePaystackSecret(secret)) {
       res.status(503).json({
-        error: 'Paystack is not configured on this server. Add your live Paystack secret key (sk_live_...) in Vercel Environment Variables.',
+        error: 'Live Paystack secret is missing. Set PAYSTACK_SECRET_KEY to your sk_live_ key in Vercel and redeploy.',
       });
       return;
     }
