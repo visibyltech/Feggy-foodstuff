@@ -1,4 +1,4 @@
-import firebaseConfig from '../../firebase-applet-config.json';
+const FIREBASE_PROJECT_ID = 'feggy-foodstuffs';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -11,7 +11,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const header = req.headers.authorization;
     if (typeof header !== 'string' || !header.startsWith('Bearer ')) return res.status(401).json({ error: 'Authentication required.' });
-    const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || firebaseConfig.projectId;
+    const projectId = process.env.FIREBASE_PROJECT_ID || process.env.VITE_FIREBASE_PROJECT_ID || FIREBASE_PROJECT_ID;
     if (!projectId || projectId === 'remixed-project-id') return res.status(503).json({ error: 'Firebase server authentication is not configured.' });
     const app = getApps().length ? getApps()[0] : initializeApp({ projectId });
     const user = await getAuth(app).verifyIdToken(header.slice(7).trim());
